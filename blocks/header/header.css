@@ -1,9 +1,16 @@
 /* header and nav layout */
 header .nav-wrapper {
-  background-color: var(--background-color);
+  background-color: var(--color-white);
+  color: var(--color-deep-navy);
   width: 100%;
   z-index: 2;
   position: fixed;
+}
+
+body:has(main > .section:first-child .hero) header .nav-wrapper {
+  position: absolute;
+  background-color: transparent;
+  color: var(--color-white);
 }
 
 header nav {
@@ -51,6 +58,13 @@ header nav p {
 
 header nav a:any-link {
   color: currentcolor;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+header nav a:hover,
+header nav a:focus-visible {
+  text-decoration: underline;
 }
 
 /* hamburger */
@@ -67,7 +81,7 @@ header nav .nav-hamburger button {
   border: 0;
   border-radius: 0;
   padding: 0;
-  background-color: var(--background-color);
+  background-color: transparent;
   color: inherit;
   overflow: initial;
   text-overflow: initial;
@@ -145,7 +159,20 @@ header .nav-brand {
 
 header nav .nav-brand img {
   width: 128px;
+  min-width: 120px;
   height: auto;
+}
+
+header nav .nav-brand picture:last-child {
+  display: none;
+}
+
+body:has(main > .section:first-child .hero) header nav .nav-brand picture:first-child {
+  display: none;
+}
+
+body:has(main > .section:first-child .hero) header nav .nav-brand picture:last-child {
+  display: block;
 }
 
 /* sections */

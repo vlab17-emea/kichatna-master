@@ -1,6 +1,7 @@
 .columns > div {
   display: flex;
   flex-direction: column;
+  gap: 40px;
 }
 
 .columns img {
@@ -9,21 +10,32 @@
 
 .columns > div > div {
   order: 1;
+  text-align: left;
 }
 
-.columns > div > .columns-img-col {
-  order: 0;
+.columns .icon {
+  width: 40px;
+  height: 40px;
+  margin-bottom: 16px;
+  color: var(--color-deep-navy);
 }
 
-.columns > div > .columns-img-col img {
-  display: block;
+.columns .icon img,
+.columns .icon svg {
+  width: 40px;
+  height: 40px;
+  color: var(--color-deep-navy);
+}
+
+.columns h3 {
+  margin-bottom: 0.5em;
 }
 
 @media (width >= 900px) {
   .columns > div {
-    align-items: center;
+    align-items: flex-start;
     flex-direction: unset;
-    gap: 24px;
+    gap: clamp(24px, 4vw, 48px);
   }
 
   .columns > div > div {

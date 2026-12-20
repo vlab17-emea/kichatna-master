@@ -5,23 +5,25 @@
 
 .hero {
   position: relative;
-  padding: 40px 24px;
-  min-height: 300px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: flex-end;
+  min-height: max(560px, 80vh);
+  padding: var(--nav-height) var(--gutter) clamp(2.5rem, 8vh, 5rem);
+  overflow: hidden;
+  isolation: isolate;
 }
 
 .hero h1 {
-  max-width: 1200px;
-  margin-left: auto;
-  margin-right: auto;
-  color: var(--background-color);
+  max-width: 720px;
+  margin-bottom: 0.25em;
+  color: var(--color-white);
 }
 
 .hero picture {
   position: absolute;
-  z-index: -1;
+  z-index: -2;
   inset: 0;
-  object-fit: cover;
-  box-sizing: border-box;
 }
 
 .hero img {
@@ -30,8 +32,62 @@
   height: 100%;
 }
 
+.hero::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-deep-navy) 70%, transparent) 0,
+    color-mix(in srgb, var(--color-deep-navy) 35%, transparent) 48%,
+    color-mix(in srgb, var(--color-deep-navy) 80%, transparent) 100%
+  );
+  pointer-events: none;
+}
+
+.hero > div:last-child {
+  width: 100%;
+  max-width: 720px;
+  color: var(--color-white);
+}
+
+.hero > div:last-child p {
+  color: var(--color-white);
+  font-size: 1.125rem;
+}
+
+.hero > div:last-child p:last-child {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 1.5rem;
+  margin-bottom: 0;
+}
+
+.hero a.button.secondary {
+  border-color: var(--color-white);
+  color: var(--color-white);
+}
+
+.hero a.button.secondary:hover,
+.hero a.button.secondary:focus-visible {
+  background-color: var(--color-white);
+  color: var(--color-deep-navy);
+}
+
+.hero.hero-article {
+  min-height: max(480px, 60vh);
+}
+
+.hero.hero-article > div:last-child p:last-child {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-glacier);
+}
+
 @media (width >= 900px) {
   .hero {
-    padding: 40px 32px;
+    padding-inline: max(var(--gutter), calc((100% - var(--content-max-width)) / 2));
   }
 }
