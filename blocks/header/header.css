@@ -9,8 +9,8 @@ header .nav-wrapper {
 
 body:has(main > .section:first-child .hero) header .nav-wrapper {
   position: absolute;
-  background-color: transparent;
-  color: var(--color-white);
+  background-color: var(--color-white);
+  color: var(--color-deep-navy);
 }
 
 header nav {
