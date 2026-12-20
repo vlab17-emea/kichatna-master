@@ -190,6 +190,21 @@ header nav[aria-expanded='true'] .nav-sections {
   align-self: start;
 }
 
+header nav .nav-language-menu ul {
+  position: absolute;
+  z-index: 3;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 140px;
+  margin: 0;
+  border: 1px solid var(--color-glacier);
+  border-radius: var(--radius-card);
+  padding: 4px;
+  background-color: var(--color-white);
+  color: var(--color-deep-navy);
+  list-style: none;
+}
+
 header nav .nav-sections ul {
   list-style: none;
   padding-left: 0;
@@ -298,4 +313,55 @@ header nav .nav-sections .nav-drop > button[aria-expanded='false'] + ul {
 /* tools */
 header nav .nav-tools {
   grid-area: tools;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: max-content;
+}
+
+header nav .nav-language-menu {
+  position: relative;
+}
+
+header nav .nav-language-menu summary {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-button);
+  list-style: none;
+  cursor: pointer;
+}
+
+header nav .nav-language-menu summary::-webkit-details-marker {
+  display: none;
+}
+
+header nav .nav-language-menu summary:focus-visible {
+  outline: 3px solid currentcolor;
+  outline-offset: 2px;
+}
+
+header nav .nav-language-menu summary svg {
+  width: 24px;
+  height: 24px;
+}
+
+header nav .nav-language-menu a:any-link {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 12px;
+  color: var(--color-deep-navy);
+  white-space: nowrap;
+}
+
+header nav .nav-language-link:any-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: currentcolor;
+  white-space: nowrap;
 }

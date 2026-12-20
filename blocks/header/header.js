@@ -4,6 +4,75 @@ import { loadFragment } from '../fragment/fragment.js';
 // media query match that indicates mobile/tablet width
 const isDesktop = window.matchMedia('(min-width: 900px)');
 
+function getEnglishPath() {
+  const { pathname, search, hash } = window.location;
+  const englishPath = pathname === '/fr' ? '/' : pathname.replace(/^\/fr(?=\/)/, '') || '/';
+  return `${englishPath}${search}${hash}`;
+}
+
+function getFrenchPath() {
+  const { pathname } = window.location;
+  return `/fr${pathname === '/' ? '/' : pathname}`;
+}
+
+function createGlobeIcon() {
+  const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  icon.setAttribute('viewBox', '0 0 24 24');
+  icon.setAttribute('aria-hidden', 'true');
+  icon.setAttribute('focusable', 'false');
+  icon.innerHTML = '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" fill="none" stroke="currentColor" stroke-width="1.5"/>';
+  return icon;
+}
+
+function addEnglishLanguageLink(navTools) {
+  const link = document.createElement('a');
+  link.className = 'nav-language-link';
+  link.href = getEnglishPath();
+  link.lang = 'en';
+  link.setAttribute('aria-label', 'Switch to English');
+  link.textContent = 'English';
+  navTools.append(link);
+}
+
+async function addFrenchLanguageMenu(navTools) {
+  try {
+    const response = await fetch(getFrenchPath(), { headers: { Accept: 'text/html' } });
+    if (!response.ok) {
+      if (response.status !== 404) {
+        // eslint-disable-next-line no-console
+        console.error(`French page availability check failed: ${response.status}`);
+      }
+      return;
+    }
+
+    const details = document.createElement('details');
+    details.className = 'nav-language-menu';
+    const summary = document.createElement('summary');
+    summary.setAttribute('aria-label', 'Choose language');
+    summary.append(createGlobeIcon());
+
+    const languages = document.createElement('ul');
+    const frenchOption = document.createElement('li');
+    const frenchLink = document.createElement('a');
+    frenchLink.href = `${getFrenchPath()}${window.location.search}${window.location.hash}`;
+    frenchLink.lang = 'fr';
+    frenchLink.textContent = 'Français';
+    frenchOption.append(frenchLink);
+    languages.append(frenchOption);
+    details.append(summary, languages);
+    details.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        details.open = false;
+        summary.focus();
+      }
+    });
+    navTools.append(details);
+  } catch (error) {
+    // eslint-disable-next-line no-console
+    console.error('French page availability check failed', error);
+  }
+}
+
 /**
  * Closes the open nav dropdown (desktop) or the nav menu (mobile) on Escape
  * @param {KeyboardEvent} e keydown event
@@ -108,6 +177,19 @@ export default async function decorate(block) {
     const section = nav.children[i];
     if (section) section.classList.add(`nav-${c}`);
   });
+
+  let navTools = nav.querySelector('.nav-tools');
+  if (!navTools) {
+    navTools = document.createElement('div');
+    navTools.className = 'nav-tools';
+    nav.append(navTools);
+  }
+
+  if (window.location.pathname === '/fr' || window.location.pathname.startsWith('/fr/')) {
+    addEnglishLanguageLink(navTools);
+  } else {
+    addFrenchLanguageMenu(navTools);
+  }
 
   const navBrand = nav.querySelector('.nav-brand');
   const brandLink = navBrand.querySelector('.button');
