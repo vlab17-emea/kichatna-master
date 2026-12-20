@@ -42,8 +42,8 @@
   inset: 0;
 }
 
-.cards .cards-card-body p:last-child a::after {
-  content: ' \2192';
+.cards .cards-card-body p:last-child a span::after {
+  content: '\00a0\2192';
 }
 
 .cards > ul > li:focus-within {

@@ -113,8 +113,8 @@ function decorateButtons(main) {
     const p = a.closest('p');
     const text = a.textContent.trim();
 
-    // quick structural checks
-    if (a.querySelector('img') || p.textContent.trim() !== text) return;
+    // quick structural check
+    if (a.querySelector('img')) return;
 
     // skip URL display links
     try {
