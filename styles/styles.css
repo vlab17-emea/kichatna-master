@@ -41,7 +41,7 @@
   --gutter: clamp(1rem, 4vw, 2rem);
   --radius-button: 4px;
   --radius-card: 8px;
-  --nav-height: 72px;
+  --nav-height: 104px;
   --body-font-size-m: var(--font-size-body);
   --body-font-size-s: var(--font-size-body);
   --body-font-size-xs: 0.875rem;
@@ -297,6 +297,14 @@ main > .section > div {
   margin: auto;
   padding: var(--section-padding-block) var(--gutter);
   box-sizing: border-box;
+}
+
+main > .section.cards-container > .default-content-wrapper {
+  padding-bottom: clamp(1.25rem, 3vw, 2rem);
+}
+
+main > .section.cards-container > .cards-wrapper {
+  padding-top: clamp(1.25rem, 3vw, 2rem);
 }
 
 main > .section:first-of-type {
