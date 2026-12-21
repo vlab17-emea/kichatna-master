@@ -1,7 +1,12 @@
+const STORE_API_ORIGIN = 'https://da-sc.adobeaem.workers.dev';
+
 function getStorePaths(block) {
   return [...block.children].flatMap((row) => {
-    const [label, value] = row.children;
-    if (!label || !value || label.textContent.trim().toLowerCase() !== 'store json path') return [];
+    const cells = [...row.children];
+    if (!cells.length) return [];
+    const isLabeledPath = cells.length > 1
+      && cells[0].textContent.trim().toLowerCase() === 'store json path';
+    const value = isLabeledPath ? cells[1] : cells[0];
     const link = value.querySelector('a[href]');
     const path = link ? link.href : value.textContent.trim();
     return path ? [path] : [];
@@ -9,7 +14,16 @@ function getStorePaths(block) {
 }
 
 function getStoreUrl(path) {
-  const url = new URL(path, window.location.href);
+  let url = new URL(path, window.location.href);
+  if (url.hostname === 'da.live' && url.pathname === '/form') {
+    const segments = decodeURIComponent(url.hash.slice(1)).split('/').filter(Boolean);
+    const [org, site, ...storePath] = segments;
+    if (!org || !site || !storePath.includes('stores')) {
+      throw new Error(`Invalid store form URL: ${path}`);
+    }
+    url = new URL(STORE_API_ORIGIN);
+    url.pathname = `/live/${org}/${site}/${storePath.join('/')}`;
+  }
   if (!['http:', 'https:'].includes(url.protocol)) {
     throw new Error(`Unsupported store URL protocol: ${url.protocol}`);
   }

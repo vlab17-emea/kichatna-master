@@ -41,4 +41,4 @@ Use a key in authored text as `{{key}}`; spaces and dashes in keys are supported
 
 ## Store finder
 
-Add a `store-finder` block with one `Store JSON path` row per location. Enter each store's full JSON API URL; the `.json` suffix is optional. Paths may be nested by country or language, and the block fetches the exact paths provided. Add a row for each new store because the source API does not expose folder listings.
+Add a `store-finder` block with one row per location. Each row can contain a `da.live/form#/org/site/stores/...` URL or a direct store JSON API URL; the `.json` suffix is optional. DA form URLs are converted to the corresponding store API URL. Paths may be nested by country or language. Add a row for each new store because the source API does not expose folder listings.
