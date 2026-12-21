@@ -24,7 +24,7 @@ Content available at:
 
 ### MSM demo sites
 
-Keep these demo sites separate from student sites. Create an Org config in DA.live sheet named `msm` with columns `base`, `satellite`, and `title`, and add:
+Create a public fork named `kichatna-master` for the instructor site and use it as the MSM base. Keep these demo sites separate from student sites. Create an Org config in DA.live sheet named `msm` with columns `base`, `satellite`, and `title`, and add:
 
 | base | satellite | title |
 | --- | --- | --- |
