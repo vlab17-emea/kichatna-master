@@ -32,3 +32,9 @@ npm run lint
 1. Install the [AEM CLI](https://github.com/adobe/helix-cli): `npm install -g @adobe/aem-cli`
 1. Start AEM Proxy: `aem up` (opens your browser at `http://localhost:3000`)
 1. Open the `kitchatna-no-delete` directory in your favorite IDE and start coding :)
+
+## Placeholders
+
+Create a `placeholders` spreadsheet in Google Docs or `placeholders.xlsx` in SharePoint, with `Key` and `Text` columns. Store it at the project root, or in a locale folder such as `fr/` for localized pages. A page under `/fr/` reads `/fr/placeholders.json`; keep the spreadsheet name `placeholders`, rather than naming it `placeholders-fr`. See the [EDS placeholders documentation](https://www.aem.live/docs/placeholders).
+
+Use a key in authored text as `{{key}}`; spaces and dashes in keys are supported, for example `{{support-email}}`. Site code replaces tokens in page text, including fragments, header, and footer. Tokens inside code/preformatted content and HTML attributes are left unchanged.

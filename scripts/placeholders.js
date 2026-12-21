@@ -21,7 +21,7 @@ import { toCamelCase } from './aem.js';
 export async function fetchPlaceholders(prefix = 'default') {
   const cache = window.placeholders || (window.placeholders = {});
   if (!cache[prefix]) {
-    const path = `${prefix === 'default' ? '' : prefix}/placeholders.json`;
+    const path = prefix === 'default' ? '/placeholders.json' : `/${prefix}/placeholders.json`;
     cache[prefix] = fetch(path)
       .then((response) => {
         if (!response.ok) {

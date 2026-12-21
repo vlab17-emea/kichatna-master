@@ -10,7 +10,9 @@ import {
   loadSections,
   loadCSS,
   buildBlock,
+  toCamelCase,
 } from './aem.js';
+import { fetchPlaceholders } from './placeholders.js';
 
 if (window.trustedTypes && window.trustedTypes.createPolicy) {
   const innerTT = window.trustedTypes.createPolicy('tt-inner', {
@@ -104,6 +106,57 @@ function buildAutoBlocks(main) {
 }
 
 /**
+ * Replaces authored {{key}} tokens in text nodes.
+ * @param {Element} root The content root to search
+ */
+async function replacePlaceholders(root) {
+  const textNodes = [];
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  while (walker.nextNode()) {
+    const node = walker.currentNode;
+    if (
+      node.textContent.includes('{{')
+      && !node.parentElement.closest('script, style, textarea, pre, code')
+    ) {
+      textNodes.push(node);
+    }
+  }
+  if (!textNodes.length) return;
+
+  const firstPathSegment = window.location.pathname.split('/').filter(Boolean)[0];
+  const prefix = /^[a-z]{2}(?:-[a-z]{2})?$/.test(firstPathSegment) ? firstPathSegment : 'default';
+  let placeholders;
+  try {
+    placeholders = await fetchPlaceholders(prefix);
+  } catch (error) {
+    // eslint-disable-next-line no-console
+    console.error('Placeholder loading failed', error);
+    return;
+  }
+
+  const missingKeys = new Set();
+  textNodes.forEach((node) => {
+    node.textContent = node.textContent.replace(/\{\{\s*([^{}]+?)\s*\}\}/g, (token, key) => {
+      const trimmedKey = key.trim();
+      const placeholderKey = placeholders[trimmedKey] === undefined
+        ? toCamelCase(trimmedKey)
+        : trimmedKey;
+      const value = placeholders[placeholderKey];
+      if (typeof value !== 'string') {
+        missingKeys.add(trimmedKey);
+        return token;
+      }
+      return value;
+    });
+  });
+
+  if (missingKeys.size) {
+    // eslint-disable-next-line no-console
+    console.warn(`Unresolved placeholders: ${[...missingKeys].join(', ')}`);
+  }
+}
+
+/**
  * Decorates formatted links to style them as buttons.
  * @param {HTMLElement} main The main container element
  */
@@ -147,7 +200,8 @@ function decorateButtons(main) {
  * @param {Element} main The main element
  */
 // eslint-disable-next-line import/prefer-default-export
-export function decorateMain(main) {
+export async function decorateMain(main) {
+  await replacePlaceholders(main);
   decorateIcons(main);
   buildAutoBlocks(main);
   decorateSections(main);
@@ -165,7 +219,7 @@ async function loadEager(doc) {
   decorateTemplateAndTheme();
   const main = doc.querySelector('main');
   if (main) {
-    decorateMain(main);
+    await decorateMain(main);
     document.body.classList.add('appear');
     await loadSection(main.querySelector('.section'), waitForFirstImage);
   }
@@ -185,16 +239,21 @@ async function loadEager(doc) {
  * @param {Element} doc The container element
  */
 async function loadLazy(doc) {
-  loadHeader(doc.querySelector('body > header'));
+  const header = doc.querySelector('body > header');
+  const headerLoad = loadHeader(header);
 
   const main = doc.querySelector('main');
   await loadSections(main);
+  await headerLoad;
+  await replacePlaceholders(header);
 
   const { hash } = window.location;
   const element = hash ? doc.getElementById(hash.substring(1)) : false;
   if (hash && element) element.scrollIntoView();
 
-  loadFooter(doc.querySelector('body > footer'));
+  const footer = doc.querySelector('body > footer');
+  await loadFooter(footer);
+  await replacePlaceholders(footer);
 
   loadCSS(`${window.hlx.codeBasePath}/styles/lazy-styles.css`);
   loadFonts();
