@@ -164,16 +164,16 @@ header nav .nav-brand img {
   height: auto;
 }
 
-header nav .nav-brand picture:last-child {
+header nav .nav-brand picture + picture {
   display: none;
 }
 
-body:has(main > .section:first-child .hero) header nav .nav-brand picture:first-child {
-  display: none;
-}
-
-body:has(main > .section:first-child .hero) header nav .nav-brand picture:last-child {
+body:has(main > .section:first-child .hero) header nav .nav-brand picture + picture {
   display: block;
+}
+
+body:has(main > .section:first-child .hero) header nav .nav-brand picture:first-child:has(+ picture) {
+  display: none;
 }
 
 /* sections */
