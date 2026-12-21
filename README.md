@@ -1,37 +1,21 @@
-# Your Project's Title...
-Your project's description...
+# Kichatna
 
-## Environments
-- Preview: https://main--kitchatna-no-delete--vlab17-emea.aem.page/
-- Live: https://main--kitchatna-no-delete--vlab17-emea.aem.live/
+A project for advanced Experience Workspace training courses.
 
-## Documentation
+## Description
 
-Before using the aem-boilerplate, we recommend you to go through the documentation on https://www.aem.live/docs/ and more specifically:
-1. [Developer Tutorial](https://www.aem.live/developer/tutorial)
-2. [The Anatomy of a Project](https://www.aem.live/developer/anatomy-of-a-project)
-3. [Web Performance](https://www.aem.live/developer/keeping-it-100)
-4. [Markup, Sections, Blocks, and Auto Blocking](https://www.aem.live/developer/markup-sections-blocks)
+Based on aem-boilerplate, themed to the fictional mountan clothing brand Kichatna.  Some simple devlopment to illustrate common non-standard functionality.
 
-## Installation
+Content available at:
 
-```sh
-npm i
-```
+- https://main--kichatna-master--vlab17-emea.aem.live/
+- https://da.live/#/vlab17-emea/kichatna-master
 
-## Linting
+## Language switcher
 
-```sh
-npm run lint
-```
+The header adds a French option on English pages only when the matching `/fr/` page is available. For example, `/store-finder` links to `/fr/store-finder`, and `/` links to `/fr/`. On pages under `/fr/`, the header instead shows an English link that removes the `/fr` prefix. Both links preserve the current query string and hash.
 
-## Local development
-
-1. Create a new repository based on the `aem-boilerplate` template
-1. Add the [AEM Code Sync GitHub App](https://github.com/apps/aem-code-sync) to the repository
-1. Install the [AEM CLI](https://github.com/adobe/helix-cli): `npm install -g @adobe/aem-cli`
-1. Start AEM Proxy: `aem up` (opens your browser at `http://localhost:3000`)
-1. Open the `kitchatna-no-delete` directory in your favorite IDE and start coding :)
+The switcher only navigates between page URLs; it does not automatically localize the header or footer content. Those fragments default to `/nav` and `/footer`. Set the page `nav` and `footer` metadata to localized fragment paths when needed.
 
 ## Placeholders
 
@@ -41,4 +25,4 @@ Use a key in authored text as `{{key}}`; spaces and dashes in keys are supported
 
 ## Store finder
 
-Add a `store-finder` block with one row per location. Each row can contain a `da.live/form#/org/site/stores/...` URL or a direct store JSON API URL; the `.json` suffix is optional. DA form URLs are converted to the corresponding store API URL. Paths may be nested by country or language. Add a row for each new store because the source API does not expose folder listings.
+Add a `store-finder` block with one row per location. Each row can contain a `da.live/form#/org/site/stores/...` URL or a direct store JSON API URL; the `.json` suffix is optional. DA form URLs are used to construct the corresponding Store API URL; the form's HTML is not fetched. The block fetches and parses JSON from the API, expecting `data.address` and an optional `data.name` (otherwise it uses the city and country as the label). Paths may be nested by country or language. Add a row for each new store because the source API does not expose folder listings.
