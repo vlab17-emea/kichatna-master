@@ -11,6 +11,35 @@ Content available at:
 - https://main--kichatna-master--vlab17-emea.aem.live/
 - https://da.live/#/vlab17-emea/kichatna-master
 
+## Workshop setup
+
+### Student sites
+
+1. Upload the logo assets to AEM Assets and configure the integration in the da.live Org config.
+2. In Github, create public forks of [kitchatna-no-delete](https://github.com/vlab17-emea/kitchatna-no-delete), one for each student site (`kichatna1` through `kichatnaN+2`) (assuming 2 MSM demo sites).
+3. Use AEMSync in GitHub with the default options to create the da.live sites. Immediately add a simple `index` page to each site; this appeared to make the folder visible to the AI assistant.
+4. For non-MSM student sites, use the provided site description PDF, either the direct upload (not working at the time of writing) or the copy in AEM Assets.
+
+>  As of Dec 26, attempts to use a single repo for all sites (sourcebus) worked, but prevented some of the DA functionality working, e.g. MSM.  One repo per student site definitely works.
+
+### MSM demo sites
+
+Keep these demo sites separate from student sites. Create an Org config in DA.live sheet named `msm` with columns `base`, `satellite`, and `title`, and add:
+
+| base | satellite | title |
+| --- | --- | --- |
+| `kichatna-master` |  | Kichatna Base |
+| `kichatna-master` | `kichatna1` | Kichatna 1 |
+| `kichatna-master` | `kichatna2` | Kichatna 2 |
+
+On the master and satellite sites, add this entry to each site's `prepare` sheet:
+
+| title | path | icon | ref |
+| --- | --- | --- | --- |
+| Multi-site Manager | `https://main--aem-apps--adobe-rnd.aem.page/tools/plugins/msm/msm.html` | `https://da.live/blocks/edit/img/S2_Icon_GlobeGrid_20_N.svg#S2_Icon_GlobeGrid` |  |
+
+In the site admin at [tools.aem.live](https://tools.aem.live), update the content path of the satellite sites to `https://da-msm.adobeaem.workers.dev/vlab17-emea/kichatna-master`.
+
 ## Language switcher
 
 The header adds a French option on English pages only when the matching `/fr/` page is available. For example, `/store-finder` links to `/fr/store-finder`, and `/` links to `/fr/`. On pages under `/fr/`, the header instead shows an English link that removes the `/fr` prefix. Both links preserve the current query string and hash.
