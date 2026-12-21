@@ -24,7 +24,7 @@ Content available at:
 
 ### MSM demo sites
 
-Create a public fork named `kichatna-master` for the instructor site and use it as the MSM base. Keep these demo sites separate from student sites. Create an Org config in DA.live sheet named `msm` with columns `base`, `satellite`, and `title`, and add:
+Create a public fork named `kichatna-master` for the instructor site, create a site from it as above. Create an Org config in DA.live sheet named `msm` with columns `base`, `satellite`, and `title`, and add:
 
 | base | satellite | title |
 | --- | --- | --- |
@@ -38,7 +38,7 @@ On the master and satellite sites, add this entry to each site's `prepare` sheet
 | --- | --- | --- | --- |
 | Multi-site Manager | `https://main--aem-apps--adobe-rnd.aem.page/tools/plugins/msm/msm.html` | `https://da.live/blocks/edit/img/S2_Icon_GlobeGrid_20_N.svg#S2_Icon_GlobeGrid` |  |
 
-In the site admin at [tools.aem.live](https://tools.aem.live), update the content path of the satellite sites to `https://da-msm.adobeaem.workers.dev/vlab17-emea/kichatna-master`.
+In the site admin at [tools.aem.live](https://tools.aem.live), update the content path of the **satellite** sites (not kichatna-master) to `https://da-msm.adobeaem.workers.dev/vlab17-emea/kichatna-master`.
 
 ## Language switcher
 
