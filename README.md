@@ -38,3 +38,7 @@ npm run lint
 Create a `placeholders` spreadsheet in Google Docs or `placeholders.xlsx` in SharePoint, with `Key` and `Text` columns. Store it at the project root, or in a locale folder such as `fr/` for localized pages. A page under `/fr/` reads `/fr/placeholders.json`; keep the spreadsheet name `placeholders`, rather than naming it `placeholders-fr`. See the [EDS placeholders documentation](https://www.aem.live/docs/placeholders).
 
 Use a key in authored text as `{{key}}`; spaces and dashes in keys are supported, for example `{{support-email}}`. Site code replaces tokens in page text, including fragments, header, and footer. Tokens inside code/preformatted content and HTML attributes are left unchanged.
+
+## Store finder
+
+Add a `store-finder` block with one `Store JSON path` row per location. Enter each store's full JSON API URL; the `.json` suffix is optional. Paths may be nested by country or language, and the block fetches the exact paths provided. Add a row for each new store because the source API does not expose folder listings.

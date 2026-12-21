@@ -1,0 +1,64 @@
+.store-finder {
+  display: grid;
+  gap: 1rem;
+}
+
+.store-finder-container > .default-content-wrapper {
+  padding-bottom: 0;
+}
+
+.store-finder-container > .store-finder-wrapper {
+  padding-top: 0;
+}
+
+.store-finder-app {
+  display: grid;
+  gap: 1rem;
+  max-width: 36rem;
+  min-height: 10rem;
+}
+
+.store-finder-label {
+  display: grid;
+  gap: 0.5rem;
+  font-weight: 600;
+}
+
+.store-finder select {
+  box-sizing: border-box;
+  font: inherit;
+  max-width: 100%;
+  padding: 0.65rem;
+}
+
+.store-finder-status {
+  margin: 0;
+}
+
+.store-finder-details {
+  min-height: 4rem;
+}
+
+.store-finder-details h2 {
+  margin: 0 0 0.5rem;
+}
+
+.store-finder-details address {
+  font-style: normal;
+  line-height: 1.5;
+}
+
+.store-finder-settings {
+  font-size: 0.875rem;
+}
+
+.store-finder-settings summary {
+  cursor: pointer;
+  width: fit-content;
+}
+
+.store-finder-config {
+  display: grid;
+  gap: 0.5rem;
+  padding-top: 0.5rem;
+}
