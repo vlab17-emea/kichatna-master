@@ -1,3 +1,7 @@
+/*
+ * Training example only: this block is not a complete or fully tested
+ * solution.
+ */
 const STORE_API_ORIGIN = 'https://da-sc.adobeaem.workers.dev';
 
 function getStorePaths(block) {

@@ -1,3 +1,7 @@
+/*
+ * Training example only: placeholder utilities are not a complete or fully
+ * tested solution.
+ */
 export function normalizePlaceholderKey(name) {
   return typeof name === 'string'
     ? name

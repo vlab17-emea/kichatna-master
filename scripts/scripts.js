@@ -109,6 +109,10 @@ function buildAutoBlocks(main) {
   }
 }
 
+/*
+ * Training example only: custom placeholder handling and preflight registration
+ * are not a complete or fully tested solution.
+ */
 /**
  * Replaces authored {{key}} tokens in text nodes.
  * @param {Element} root The content root to search

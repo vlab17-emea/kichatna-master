@@ -10,6 +10,10 @@
  * governing permissions and limitations under the License.
  */
 
+/*
+ * Training example only: placeholder replacement is not a complete or fully
+ * tested solution.
+ */
 import { normalizePlaceholderKey } from './placeholder-utils.js';
 
 /**

@@ -1,3 +1,7 @@
+/*
+ * Training example only: this custom check is not a complete or fully tested
+ * solution.
+ */
 import { getMetadata } from './aem.js';
 import {
   buildPlaceholderResults,

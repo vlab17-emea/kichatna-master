@@ -1,5 +1,7 @@
 # Kichatna
 
+> **Training purposes only.** Kichatna exists to support administration and advanced authoring training; it is not a development demonstrator. Its custom code is developed to a sufficient standard for training, but should not be assumed to be a complete or fully tested solution.
+
 A project for advanced Experience Workspace training courses.
 
 ## Description

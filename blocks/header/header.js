@@ -4,6 +4,10 @@ import { loadFragment } from '../fragment/fragment.js';
 // media query match that indicates mobile/tablet width
 const isDesktop = window.matchMedia('(min-width: 900px)');
 
+/*
+ * Training example only: the custom language switcher below is not a complete
+ * or fully tested solution.
+ */
 function getEnglishPath() {
   const { pathname, search, hash } = window.location;
   const englishPath = pathname === '/fr' ? '/' : pathname.replace(/^\/fr(?=\/)/, '') || '/';
