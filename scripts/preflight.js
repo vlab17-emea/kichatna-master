@@ -1,6 +1,7 @@
 import { getMetadata } from './aem.js';
 import {
   buildPlaceholderResults,
+  extractPlaceholderTokens,
   getPlaceholderPrefix,
   getPlaceholderSheetPath,
   readPlaceholderSheet,
@@ -12,6 +13,26 @@ const REQUEST_TIMEOUT_MS = 10000;
 function getTargetEnvironment(location) {
   if (location.hostname.endsWith('.aem.page')) return 'preview';
   if (location.hostname.endsWith('.aem.live')) return 'live';
+  return null;
+}
+
+function getDraftOrigin(location) {
+  if (location.hostname.endsWith('.preview.da.live')) return location.origin;
+  if (location.hostname.endsWith('.aem.page') || location.hostname.endsWith('.aem.live')) {
+    return location.origin.replace(
+      /\.(?:aem\.page|aem\.live)(?::\d+)?$/i,
+      '.preview.da.live',
+    );
+  }
+  return null;
+}
+
+function getTargetOrigin(location, environment) {
+  if (getTargetEnvironment(location)) return location.origin;
+  if (location.hostname.endsWith('.preview.da.live')) {
+    const suffix = environment === 'preview' ? '.aem.page' : '.aem.live';
+    return location.origin.replace(/\.preview\.da\.live(?::\d+)?$/i, suffix);
+  }
   return null;
 }
 
@@ -39,38 +60,51 @@ async function fetchMarkup(url) {
   return response.text();
 }
 
-function extractTokens(markup) {
-  const parsed = new DOMParser().parseFromString(markup, 'text/html');
+function extractTokensFromRoot(root) {
   const tokens = [];
-  const walker = document.createTreeWalker(parsed.body, NodeFilter.SHOW_TEXT);
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   while (walker.nextNode()) {
     const node = walker.currentNode;
     if (!node.parentElement.closest('script, style, textarea, pre, code')) {
-      const matches = [...node.textContent.matchAll(/\{\{\s*([^{}]+?)\s*\}\}/g)];
-      tokens.push(...matches.map((match) => match[1]));
+      tokens.push(...extractPlaceholderTokens(node.textContent));
     }
   }
   return tokens;
 }
 
-function getFragmentPath(metadataName, defaultPath) {
-  const metadataPath = getMetadata(metadataName);
-  return metadataPath ? new URL(metadataPath, window.location).pathname : defaultPath;
+function extractTokens(markup) {
+  const parsed = new DOMParser().parseFromString(markup, 'text/html');
+  return extractTokensFromRoot(parsed.body);
 }
 
-function getPlainFragmentUrl(path) {
+function getFragmentPath(metadataName, defaultPath, pageDocument, draftOrigin) {
+  const metadataPath = pageDocument.querySelector(`meta[name="${metadataName}"]`)?.content
+    || getMetadata(metadataName);
+  return metadataPath ? new URL(metadataPath, draftOrigin).pathname : defaultPath;
+}
+
+function getPlainFragmentUrl(path, origin) {
   const normalizedPath = path.replace(/\/+$/, '');
-  return new URL(`${normalizedPath}.plain.html`, window.location.origin).href;
+  return new URL(`${normalizedPath}.plain.html`, origin).href;
 }
 
-function makeUnverifiableResult(environment, prefix, reason) {
+function getPlainPageUrl(pathname, origin) {
+  const normalizedPath = pathname.replace(/\/+$/, '') || '/index';
+  return new URL(`${normalizedPath}.plain.html`, origin).href;
+}
+
+function makeUnverifiableResult(environment, prefix, reason, tokens = []) {
   const locale = prefix === 'default' ? 'en' : prefix;
+  const listedTokens = [...new Set(tokens.map((token) => token.trim()).filter(Boolean))]
+    .map((token) => `{{${token}}}`)
+    .join(', ');
+  const tokenMessage = listedTokens ? ` Tokens found on the page: ${listedTokens}.` : '';
   return [{
     id: `required-placeholders-${environment || 'unknown'}-${locale}-could-not-verify`,
     title: PREFLIGHT_TITLE,
     alignment: 'NO',
-    reasoning: `Could not verify the ${locale} placeholders for ${environment || 'the current'} environment. ${reason}`,
-    suggestions: ['Run preflight on the site preview or live domain and retry.'],
+    reasoning: `Could not verify the ${locale} placeholders for ${environment || 'the current'} environment. ${reason}${tokenMessage}`,
+    suggestions: 'Run preflight on the site preview or live domain and retry.',
   }];
 }
 
@@ -79,29 +113,34 @@ async function checkPlaceholders() {
   const environment = getTargetEnvironment(location);
   const prefix = getPlaceholderPrefix(location.pathname);
   const sheetPath = getPlaceholderSheetPath(prefix);
+  const draftOrigin = getDraftOrigin(location);
+  const tokens = [
+    ...(window.hlx?.placeholderTokens || []),
+    ...extractTokensFromRoot(document.body),
+  ];
 
-  if (!environment) {
+  if (!draftOrigin) {
     return makeUnverifiableResult(
       environment,
       prefix,
-      'The current host does not identify a target environment; use the matching .aem.page or .aem.live domain.',
+      'The current host cannot access the authored page snapshot or identify a target environment.',
+      tokens,
     );
   }
 
-  let tokens;
   try {
-    const pageMarkup = await fetchMarkup(location.href);
+    const pageMarkup = await fetchMarkup(getPlainPageUrl(location.pathname, draftOrigin));
     const pageDocument = new DOMParser().parseFromString(pageMarkup, 'text/html');
-    if (!pageDocument.querySelector('main')) {
-      throw new Error('The page response does not contain a main element.');
+    if (!pageMarkup.trim()) {
+      throw new Error('The page response is empty.');
     }
-    tokens = extractTokens(pageMarkup);
+    tokens.push(...extractTokens(pageMarkup));
 
     const fragmentPaths = [
-      getFragmentPath('nav', '/nav'),
-      getFragmentPath('footer', '/footer'),
+      getFragmentPath('nav', '/nav', pageDocument, draftOrigin),
+      getFragmentPath('footer', '/footer', pageDocument, draftOrigin),
     ];
-    const fragmentUrls = fragmentPaths.map((path) => getPlainFragmentUrl(path));
+    const fragmentUrls = fragmentPaths.map((path) => getPlainFragmentUrl(path, draftOrigin));
     const fragments = await Promise.all(fragmentUrls.map((url) => fetchMarkup(url)));
     fragments.forEach((fragment) => tokens.push(...extractTokens(fragment)));
   } catch (error) {
@@ -110,28 +149,28 @@ async function checkPlaceholders() {
       environment,
       prefix,
       `Could not inspect the page, navigation, or footer markup: ${reason}`,
+      tokens,
     );
   }
 
-  const targetSheetUrl = new URL(sheetPath, location.origin).href;
-  const authoredOrigin = location.origin.replace(
-    /\.(?:aem\.page|aem\.live)(?::\d+)?$/i,
-    '.preview.da.live',
-  );
-  const authoredSheetUrl = new URL(sheetPath, authoredOrigin).href;
+  const targetEnvironments = environment ? [environment] : ['preview', 'live'];
+  const targetSheetUrls = targetEnvironments.map((targetEnvironment) => (
+    new URL(sheetPath, getTargetOrigin(location, targetEnvironment)).href
+  ));
+  const authoredSheetUrl = new URL(sheetPath, draftOrigin).href;
   const fetcher = (url, options) => fetchWithTimeout(addCacheBuster(url, 'sheet'), options);
 
-  const [targetSheet, authoredSheet] = await Promise.all([
-    readPlaceholderSheet(targetSheetUrl, fetcher),
+  const [authoredSheet, ...targetSheets] = await Promise.all([
     readPlaceholderSheet(authoredSheetUrl, fetcher),
+    ...targetSheetUrls.map((url) => readPlaceholderSheet(url, fetcher)),
   ]);
-  return buildPlaceholderResults({
+  return targetSheets.flatMap((targetSheet, index) => buildPlaceholderResults({
     tokens,
     prefix,
-    environment,
+    environment: targetEnvironments[index],
     targetSheet,
     authoredSheet,
-  });
+  }));
 }
 
 export default function registerPreflight() {

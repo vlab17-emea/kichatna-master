@@ -9,6 +9,12 @@ export function normalizePlaceholderKey(name) {
     : '';
 }
 
+export function extractPlaceholderTokens(text) {
+  return [...text.matchAll(/\{\{\s*([^{}]+?)\s*\}\}/g)]
+    .map((match) => match[1].trim())
+    .filter(Boolean);
+}
+
 export function getPlaceholderLookupKey(name, values) {
   const trimmed = name.trim();
   const hasDirectValue = values instanceof Map
@@ -78,29 +84,36 @@ export function buildPlaceholderResults({
   const title = 'Required placeholders are available in the target environment';
   const idPrefix = `required-placeholders-${environment}-${locale}`;
   const action = environment === 'live' ? 'Publish' : 'Preview';
-  const result = (suffix, alignment, reasoning, suggestions = []) => ({
-    id: `${idPrefix}-${suffix}`,
-    title,
-    alignment,
-    reasoning,
-    suggestions,
-  });
+  const result = (suffix, alignment, reasoning, suggestions) => {
+    const check = {
+      id: `${idPrefix}-${suffix}`,
+      title,
+      alignment,
+      reasoning,
+    };
+    if (suggestions) check.suggestions = suggestions;
+    return check;
+  };
 
   if (targetSheet.status === 'not-found') {
     return [result(
       'sheet-not-published',
       'NO',
       `The ${locale} placeholders sheet is not published to ${environment}.`,
-      [`${action} ${sheetPath} in Experience Workspace.`],
+      `${action} ${sheetPath} in Experience Workspace.`,
     )];
   }
 
   if (targetSheet.status !== 'available') {
+    const listedTokens = [...new Set(tokens.map((token) => token.trim()).filter(Boolean))]
+      .map((token) => `{{${token}}}`)
+      .join(', ');
+    const tokenMessage = listedTokens ? ` Tokens found on the page: ${listedTokens}.` : '';
     return [result(
       'could-not-verify-target',
       'NO',
-      `Could not verify the ${locale} placeholders sheet in ${environment} (locale: ${locale}). ${targetSheet.reason || 'The sheet could not be read.'}`,
-      [`Check that ${sheetPath} is available in the ${environment} environment.`],
+      `Could not verify the ${locale} placeholders sheet in ${environment} (locale: ${locale}). ${targetSheet.reason || 'The sheet could not be read.'}${tokenMessage}`,
+      `Check that ${sheetPath} is available in the ${environment} environment.`,
     )];
   }
 
@@ -141,7 +154,7 @@ export function buildPlaceholderResults({
       'unpublished-keys',
       'NO',
       `${unpublished.map((key) => `{{${key}}}`).join(', ')} ${unpublished.length === 1 ? 'is' : 'are'} in the authored sheet but not published to ${environment} (locale: ${locale}). The editor looks correct, but visitors won't see this text.`,
-      [`${action} ${sheetPath} and run the check again.`],
+      `${action} ${sheetPath} and run the check again.`,
     ));
   }
   if (missing.length) {
@@ -149,7 +162,7 @@ export function buildPlaceholderResults({
       'missing-keys',
       'NO',
       `${missing.map((key) => `{{${key}}}`).join(', ')} ${missing.length === 1 ? "doesn't" : "don't"} exist in the placeholders sheet (locale: ${locale}; environment: ${environment}).`,
-      [`Add the missing keys to ${sheetPath}, then ${action.toLowerCase()} the sheet.`],
+      `Add the missing keys to ${sheetPath}, then ${action.toLowerCase()} the sheet.`,
     ));
   }
   if (unverifiable.length) {
@@ -157,7 +170,7 @@ export function buildPlaceholderResults({
       'could-not-verify-authored',
       'NO',
       `Could not verify whether ${unverifiable.map((key) => `{{${key}}}`).join(', ')} exist in the authored placeholders sheet (locale: ${locale}; environment: ${environment}).`,
-      [`Make the authored ${sheetPath} available, then run the check again.`],
+      `Make the authored ${sheetPath} available, then run the check again.`,
     ));
   }
   if (empty.length) {
@@ -165,7 +178,7 @@ export function buildPlaceholderResults({
       'empty-text',
       'NA',
       `Warning: ${empty.map((key) => `{{${key}}}`).join(', ')} ${empty.length === 1 ? 'has' : 'have'} empty text (locale: ${locale}; environment: ${environment}).`,
-      [`Add text for the listed keys in ${sheetPath}.`],
+      `Add text for the listed keys in ${sheetPath}.`,
     ));
   }
 

@@ -13,6 +13,7 @@ import {
 } from './aem.js';
 import { fetchPlaceholders } from './placeholders.js';
 import {
+  extractPlaceholderTokens,
   getPlaceholderLookupKey,
   getPlaceholderPrefix,
 } from './placeholder-utils.js';
@@ -126,6 +127,11 @@ async function replacePlaceholders(root) {
   }
   if (!textNodes.length) return;
 
+  const usedTokens = window.hlx.placeholderTokens || (window.hlx.placeholderTokens = new Set());
+  textNodes.forEach((node) => {
+    extractPlaceholderTokens(node.textContent).forEach((token) => usedTokens.add(token));
+  });
+
   const prefix = getPlaceholderPrefix(window.location.pathname);
   let placeholders;
   try {
@@ -214,6 +220,7 @@ export async function decorateMain(main) {
  * @param {Element} doc The container element
  */
 async function loadEager(doc) {
+  window.hlx.placeholderTokens = new Set();
   const locale = window.location.pathname.split('/').filter(Boolean)[0];
   document.documentElement.lang = /^[a-z]{2}(?:-[a-z]{2})?$/.test(locale) ? locale : 'en';
   decorateTemplateAndTheme();

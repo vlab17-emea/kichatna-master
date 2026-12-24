@@ -48,9 +48,9 @@ The switcher only navigates between page URLs; it does not automatically localiz
 
 ## Placeholder preflight check
 
-The site registers an Experience Workspace custom preflight check for placeholder tokens. It scans the page and its navigation/footer fragments, then compares each token with the sheet served by the current target environment and the draft snapshot on the matching `.preview.da.live` host. The site code uses the same key normalization and locale-path rule as its runtime placeholder replacement.
+The site registers an Experience Workspace custom preflight check for placeholder tokens. It records tokens before runtime replacement and scans the page plus its navigation/footer fragments from the draft snapshot, then compares them with the sheet served by the target environment. The site code uses the same key normalization and locale-path rule as its runtime placeholder replacement.
 
-The check identifies `preview` from an `.aem.page` host and `live` from an `.aem.live` host. Run it on the target environment's domain; other hosts fail with a “could not verify” result rather than passing. The custom check appears in Experience Workspace when the site is connected to an active Experience Context brand. The preflight API supports Pass, Fail, and Not applicable but no Warning status, so empty placeholder text is shown as a non-blocking “Warning” under Not applicable.
+The check identifies `preview` from an `.aem.page` host and `live` from an `.aem.live` host. On `.preview.da.live`, where the action context is unknown, it checks both environments; cross-origin restrictions may prevent reading their sheets, in which case it reports “could not verify” rather than passing. The custom check appears in Experience Workspace when the site is connected to an active Experience Context brand. The preflight API supports Pass, Fail, and Not applicable but no Warning status, so empty placeholder text is shown as a non-blocking “Warning” under Not applicable. See the [Experience Workspace preflight documentation](https://www.aem.live/docs/ew/administering/preflight).
 
 Run the unit tests with `npm test`.
 

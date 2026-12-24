@@ -4,6 +4,7 @@ import test from 'node:test';
 const source = await readFile(new URL('../scripts/placeholder-utils.js', import.meta.url), 'utf8');
 const {
   buildPlaceholderResults,
+  extractPlaceholderTokens,
   getPlaceholderLocale,
   getPlaceholderMap,
   getPlaceholderPrefix,
@@ -24,6 +25,10 @@ const check = (tokens, target, authored = target, prefix = 'default', environmen
 );
 
 test('reports available keys as a pass and normalizes tokens like runtime placeholders', () => {
+  assert.deepEqual(extractPlaceholderTokens('Copy {{support-email}} and {{ readStory }}'), [
+    'support-email',
+    'readStory',
+  ]);
   assert.equal(normalizePlaceholderKey('support-email'), 'supportEmail');
   const results = check(
     ['support-email', 'supportEmail'],
@@ -42,6 +47,7 @@ test('reports authored keys missing from the target environment as unpublished',
   );
   assert.equal(results[0].alignment, 'NO');
   assert.match(results[0].reasoning, /{{bookNow}}.*not published to preview \(locale: en\)/);
+  assert.equal(typeof results[0].suggestions, 'string');
 });
 
 test('reports keys absent from both sheets as missing', () => {
@@ -74,6 +80,8 @@ test('reports lookup errors as could not verify instead of passing', () => {
   });
   assert.equal(results[0].alignment, 'NO');
   assert.match(results[0].reasoning, /Could not verify.*Request timed out/);
+  assert.match(results[0].reasoning, /Tokens found on the page: {{exploreCollection}}/);
+  assert.equal(typeof results[0].suggestions, 'string');
 });
 
 test('reports empty target text as a non-blocking warning', () => {
