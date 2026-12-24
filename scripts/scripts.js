@@ -10,9 +10,14 @@ import {
   loadSections,
   loadCSS,
   buildBlock,
-  toCamelCase,
 } from './aem.js';
 import { fetchPlaceholders } from './placeholders.js';
+/* eslint-disable import/extensions */
+import {
+  getPlaceholderLookupKey,
+  getPlaceholderPrefix,
+} from './placeholder-utils.mjs';
+/* eslint-enable import/extensions */
 
 if (window.trustedTypes && window.trustedTypes.createPolicy) {
   const innerTT = window.trustedTypes.createPolicy('tt-inner', {
@@ -123,8 +128,7 @@ async function replacePlaceholders(root) {
   }
   if (!textNodes.length) return;
 
-  const firstPathSegment = window.location.pathname.split('/').filter(Boolean)[0];
-  const prefix = /^[a-z]{2}(?:-[a-z]{2})?$/.test(firstPathSegment) ? firstPathSegment : 'default';
+  const prefix = getPlaceholderPrefix(window.location.pathname);
   let placeholders;
   try {
     placeholders = await fetchPlaceholders(prefix);
@@ -138,9 +142,7 @@ async function replacePlaceholders(root) {
   textNodes.forEach((node) => {
     node.textContent = node.textContent.replace(/\{\{\s*([^{}]+?)\s*\}\}/g, (token, key) => {
       const trimmedKey = key.trim();
-      const placeholderKey = placeholders[trimmedKey] === undefined
-        ? toCamelCase(trimmedKey)
-        : trimmedKey;
+      const placeholderKey = getPlaceholderLookupKey(trimmedKey, placeholders);
       const value = placeholders[placeholderKey];
       if (typeof value !== 'string') {
         missingKeys.add(trimmedKey);
@@ -254,6 +256,14 @@ async function loadLazy(doc) {
   const footer = doc.querySelector('body > footer');
   await loadFooter(footer);
   await replacePlaceholders(footer);
+
+  try {
+    const { default: registerPreflight } = await import('./preflight.js');
+    registerPreflight();
+  } catch (error) {
+    // eslint-disable-next-line no-console
+    console.error('Preflight check registration failed', error);
+  }
 
   loadCSS(`${window.hlx.codeBasePath}/styles/lazy-styles.css`);
   loadFonts();

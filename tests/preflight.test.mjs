@@ -1,0 +1,106 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {
+  buildPlaceholderResults,
+  getPlaceholderLocale,
+  getPlaceholderMap,
+  getPlaceholderPrefix,
+  getPlaceholderSheetPath,
+  normalizePlaceholderKey,
+  readPlaceholderSheet,
+} from '../scripts/placeholder-utils.mjs';
+
+const sheet = (...rows) => ({ data: rows.map(([Key, Text]) => ({ Key, Text })) });
+const check = (tokens, target, authored = target, prefix = 'default', environment = 'preview') => (
+  buildPlaceholderResults({
+    tokens,
+    prefix,
+    environment,
+    targetSheet: { status: 'available', sheet: target },
+    authoredSheet: { status: 'available', sheet: authored },
+  })
+);
+
+test('reports available keys as a pass and normalizes tokens like runtime placeholders', () => {
+  assert.equal(normalizePlaceholderKey('support-email'), 'supportEmail');
+  const results = check(
+    ['support-email', 'supportEmail'],
+    sheet(['Support Email', 'Contact us']),
+  );
+  assert.equal(results.length, 1);
+  assert.equal(results[0].alignment, 'YES');
+  assert.match(results[0].reasoning, /All 1 placeholder token is available/);
+});
+
+test('reports authored keys missing from the target environment as unpublished', () => {
+  const results = check(
+    ['bookNow'],
+    sheet(['home', 'Home']),
+    sheet(['home', 'Home'], ['bookNow', 'Book now']),
+  );
+  assert.equal(results[0].alignment, 'NO');
+  assert.match(results[0].reasoning, /{{bookNow}}.*not published to preview \(locale: en\)/);
+});
+
+test('reports keys absent from both sheets as missing', () => {
+  const results = check(['doesNotExist'], sheet(['home', 'Home']));
+  assert.equal(results[0].alignment, 'NO');
+  assert.match(results[0].reasoning, /{{doesNotExist}}.*doesn't exist.*locale: en; environment: preview/);
+});
+
+test('reports a missing target sheet as not published', async () => {
+  const response = { status: 404, ok: false };
+  const targetSheet = await readPlaceholderSheet('/fr/placeholders.json', async () => response);
+  const results = buildPlaceholderResults({
+    tokens: ['exploreCollection'],
+    prefix: 'fr',
+    environment: 'live',
+    targetSheet,
+    authoredSheet: { status: 'available', sheet: sheet(['exploreCollection', 'Explorer']) },
+  });
+  assert.equal(results[0].alignment, 'NO');
+  assert.equal(results[0].reasoning, 'The fr placeholders sheet is not published to live.');
+});
+
+test('reports lookup errors as could not verify instead of passing', () => {
+  const results = buildPlaceholderResults({
+    tokens: ['exploreCollection'],
+    prefix: 'default',
+    environment: 'preview',
+    targetSheet: { status: 'error', reason: 'Request timed out.' },
+    authoredSheet: { status: 'available', sheet: sheet(['exploreCollection', 'Explore']) },
+  });
+  assert.equal(results[0].alignment, 'NO');
+  assert.match(results[0].reasoning, /Could not verify.*Request timed out/);
+});
+
+test('reports empty target text as a non-blocking warning', () => {
+  const results = check(['emptyKey'], sheet(['emptyKey', '   ']));
+  assert.equal(results[0].alignment, 'YES');
+  assert.equal(results[1].alignment, 'NA');
+  assert.match(results[1].reasoning, /Warning: {{emptyKey}} has empty text/);
+});
+
+test('uses the French sheet for pages under /fr/', () => {
+  const prefix = getPlaceholderPrefix('/fr/stories/example');
+  assert.equal(prefix, 'fr');
+  assert.equal(getPlaceholderLocale(prefix), 'fr');
+  assert.equal(getPlaceholderSheetPath(prefix), '/fr/placeholders.json');
+  const results = check(
+    ['exploreCollection'],
+    sheet(['exploreCollection', 'Explorer']),
+    sheet(['exploreCollection', 'Explorer']),
+    prefix,
+  );
+  assert.match(results[0].reasoning, /locale: fr/);
+});
+
+test('fails closed when the sheet response is not a placeholders sheet', async () => {
+  const targetSheet = await readPlaceholderSheet('/placeholders.json', async () => ({
+    status: 200,
+    ok: true,
+    json: async () => ({ data: 'not a sheet' }),
+  }));
+  assert.equal(targetSheet.status, 'error');
+  assert.throws(() => getPlaceholderMap({ data: [{}] }), /invalid row/i);
+});

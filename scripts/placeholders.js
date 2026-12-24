@@ -10,7 +10,8 @@
  * governing permissions and limitations under the License.
  */
 
-import { toCamelCase } from './aem.js';
+// eslint-disable-next-line import/extensions
+import { normalizePlaceholderKey } from './placeholder-utils.mjs';
 
 /**
  * Fetches placeholder strings from the root or a locale folder.
@@ -37,7 +38,7 @@ export async function fetchPlaceholders(prefix = 'default') {
         json.data
           .filter((placeholder) => placeholder.Key)
           .forEach((placeholder) => {
-            values[toCamelCase(placeholder.Key)] = placeholder.Text;
+            values[normalizePlaceholderKey(placeholder.Key)] = placeholder.Text;
           });
         cache[prefix] = values;
         return values;

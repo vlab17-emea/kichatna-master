@@ -46,6 +46,14 @@ The header adds a French option on English pages only when the matching `/fr/` p
 
 The switcher only navigates between page URLs; it does not automatically localize the header or footer content. Those fragments default to `/nav` and `/footer`. Set the page `nav` and `footer` metadata to localized fragment paths when needed.
 
+## Placeholder preflight check
+
+The site registers an Experience Workspace custom preflight check for placeholder tokens. It scans the page and its navigation/footer fragments, then compares each token with the sheet served by the current target environment and the draft snapshot on the matching `.preview.da.live` host. The site code uses the same key normalization and locale-path rule as its runtime placeholder replacement.
+
+The check identifies `preview` from an `.aem.page` host and `live` from an `.aem.live` host. Run it on the target environment's domain; other hosts fail with a “could not verify” result rather than passing. The custom check appears in Experience Workspace when the site is connected to an active Experience Context brand. The preflight API supports Pass, Fail, and Not applicable but no Warning status, so empty placeholder text is shown as a non-blocking “Warning” under Not applicable.
+
+Run the unit tests with `npm test`.
+
 ## Placeholders
 
 Create a `placeholders` spreadsheet in Google Docs or `placeholders.xlsx` in SharePoint, with `Key` and `Text` columns. Store it at the project root, or in a locale folder such as `fr/` for localized pages. A page under `/fr/` reads `/fr/placeholders.json`; keep the spreadsheet name `placeholders`, rather than naming it `placeholders-fr`. See the [EDS placeholders documentation](https://www.aem.live/docs/placeholders).
