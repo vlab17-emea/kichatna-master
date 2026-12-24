@@ -42,9 +42,11 @@ In the site admin at [tools.aem.live](https://tools.aem.live), update the conten
 
 ---
 
-## Custom development added to the boiletplate - how to use
+## Custom development added to the boilerplate - how to use
 
 ### Language switcher
+
+Used as a simple example of customization needed for multi-language.
 
 The header adds a French option on English pages only when the matching `/fr/` page is available. For example, `/store-finder` links to `/fr/store-finder`, and `/` links to `/fr/`. On pages under `/fr/`, the header instead shows an English link that removes the `/fr` prefix. Both links preserve the current query string and hash.
 
@@ -52,15 +54,21 @@ The switcher only navigates between page URLs; it does not automatically localiz
 
 ### Placeholders
 
+Very common functionality, so added for authoring realism
+
 In DA.live, create a `placeholders` sheet with `Key` and `Text` columns at the site root. For localized pages, create another `placeholders` sheet in the locale folder, such as `/fr/`. A page under `/fr/` reads `/fr/placeholders.json`; keep the sheet name `placeholders`, rather than naming it `placeholders-fr`. See the [EDS placeholders documentation](https://www.aem.live/docs/placeholders).
 
 Use a key in authored text as `{{key}}`; spaces and dashes in keys are supported, for example `{{support-email}}`. Site code replaces tokens in page text, including fragments, header, and footer. Tokens inside code/preformatted content and HTML attributes are left unchanged.
 
 ### Store finder
 
+Very simple headless consumer used to illustrate the use of structured data.
+
 Add a `store-finder` block with one row per location. Each row can contain a `da.live/form#/org/site/stores/...` URL or a direct store JSON API URL; the `.json` suffix is optional. DA form URLs are used to construct the corresponding Store API URL; the form's HTML is not fetched. The block fetches and parses JSON from the API, expecting `data.address` and an optional `data.name` (otherwise it uses the city and country as the label). Paths may be nested by country or language. Add a row for each new store because the source API does not expose folder listings.
 
 ### Placeholder preflight check
+
+Used to illustrate custom preflight checks and the use of Experience Context.
 
 Before using the check, configure an active Experience Context brand named **Kichatna**. Under **Enterprise Knowledge > Domains**, make sure these domains are listed and active, and sign in to Experience Workspace with the same IMS organization:
 
