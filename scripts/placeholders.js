@@ -10,8 +10,7 @@
  * governing permissions and limitations under the License.
  */
 
-// eslint-disable-next-line import/extensions
-import { normalizePlaceholderKey } from './placeholder-utils.mjs';
+import { normalizePlaceholderKey } from './placeholder-utils.js';
 
 /**
  * Fetches placeholder strings from the root or a locale folder.

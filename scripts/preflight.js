@@ -1,12 +1,10 @@
 import { getMetadata } from './aem.js';
-/* eslint-disable import/extensions */
 import {
   buildPlaceholderResults,
   getPlaceholderPrefix,
   getPlaceholderSheetPath,
   readPlaceholderSheet,
-} from './placeholder-utils.mjs';
-/* eslint-enable import/extensions */
+} from './placeholder-utils.js';
 
 const PREFLIGHT_TITLE = 'Required placeholders are available in the target environment';
 const REQUEST_TIMEOUT_MS = 10000;

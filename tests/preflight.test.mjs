@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import test from 'node:test';
-import {
+const source = await readFile(new URL('../scripts/placeholder-utils.js', import.meta.url), 'utf8');
+const {
   buildPlaceholderResults,
   getPlaceholderLocale,
   getPlaceholderMap,
@@ -8,7 +10,7 @@ import {
   getPlaceholderSheetPath,
   normalizePlaceholderKey,
   readPlaceholderSheet,
-} from '../scripts/placeholder-utils.mjs';
+} = await import(`data:text/javascript;base64,${Buffer.from(source).toString('base64')}`);
 
 const sheet = (...rows) => ({ data: rows.map(([Key, Text]) => ({ Key, Text })) });
 const check = (tokens, target, authored = target, prefix = 'default', environment = 'preview') => (

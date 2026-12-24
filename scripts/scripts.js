@@ -12,12 +12,10 @@ import {
   buildBlock,
 } from './aem.js';
 import { fetchPlaceholders } from './placeholders.js';
-/* eslint-disable import/extensions */
 import {
   getPlaceholderLookupKey,
   getPlaceholderPrefix,
-} from './placeholder-utils.mjs';
-/* eslint-enable import/extensions */
+} from './placeholder-utils.js';
 
 if (window.trustedTypes && window.trustedTypes.createPolicy) {
   const innerTT = window.trustedTypes.createPolicy('tt-inner', {
