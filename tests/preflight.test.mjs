@@ -78,10 +78,23 @@ test('reports lookup errors as could not verify instead of passing', () => {
     targetSheet: { status: 'error', reason: 'Request timed out.' },
     authoredSheet: { status: 'available', sheet: sheet(['exploreCollection', 'Explore']) },
   });
-  assert.equal(results[0].alignment, 'NO');
+  assert.equal(results[0].alignment, 'NA');
   assert.match(results[0].reasoning, /Could not verify.*Request timed out/);
   assert.match(results[0].reasoning, /Tokens found on the page: {{exploreCollection}}/);
   assert.equal(typeof results[0].suggestions, 'string');
+});
+
+test('does not fail tokens when the authored sheet cannot be checked', () => {
+  const results = buildPlaceholderResults({
+    tokens: ['exploreCollection'],
+    prefix: 'default',
+    environment: 'preview',
+    targetSheet: { status: 'available', sheet: sheet(['home', 'Home']) },
+    authoredSheet: { status: 'error', reason: 'Request timed out.' },
+  });
+  assert.equal(results.length, 1);
+  assert.equal(results[0].alignment, 'NA');
+  assert.match(results[0].reasoning, /Could not verify whether {{exploreCollection}} exist/);
 });
 
 test('reports empty target text as a non-blocking warning', () => {

@@ -102,7 +102,7 @@ function makeUnverifiableResult(environment, prefix, reason, tokens = []) {
   return [{
     id: `required-placeholders-${environment || 'unknown'}-${locale}-could-not-verify`,
     title: PREFLIGHT_TITLE,
-    alignment: 'NO',
+    alignment: 'NA',
     reasoning: `Could not verify the ${locale} placeholders for ${environment || 'the current'} environment. ${reason}${tokenMessage}`,
     suggestions: 'Run preflight on the site preview or live domain and retry.',
   }];

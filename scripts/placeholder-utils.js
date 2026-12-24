@@ -111,7 +111,7 @@ export function buildPlaceholderResults({
     const tokenMessage = listedTokens ? ` Tokens found on the page: ${listedTokens}.` : '';
     return [result(
       'could-not-verify-target',
-      'NO',
+      'NA',
       `Could not verify the ${locale} placeholders sheet in ${environment} (locale: ${locale}). ${targetSheet.reason || 'The sheet could not be read.'}${tokenMessage}`,
       `Check that ${sheetPath} is available in the ${environment} environment.`,
     )];
@@ -168,7 +168,7 @@ export function buildPlaceholderResults({
   if (unverifiable.length) {
     results.push(result(
       'could-not-verify-authored',
-      'NO',
+      'NA',
       `Could not verify whether ${unverifiable.map((key) => `{{${key}}}`).join(', ')} exist in the authored placeholders sheet (locale: ${locale}; environment: ${environment}).`,
       `Make the authored ${sheetPath} available, then run the check again.`,
     ));
